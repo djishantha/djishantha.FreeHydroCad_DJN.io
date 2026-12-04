@@ -1,4 +1,13 @@
 <!DOCTYPE html>
+<!-- ===================== PIN (4 digits) - change it here ======================
+  The page asks for a PIN. The line below holds the PIN's code (the PIN itself is not written in the file).
+  To change the PIN:
+    1. Open the page in Chrome or Edge, press F12 and click "Console".
+    2. Type   hcPinHash("2468")   with your new 4 digits, and press Enter.
+    3. Copy the long code it shows and paste it between the quotes below
+       (replacing the old code), then save / commit index.html.
+================================================================================== -->
+<script>window.HC_PIN_HASH = "7236d34437d04516bb1e7ac55abc7e8583eb8268035b0235522f6c471b4ab940";</script>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -204,8 +213,60 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid 
 #contourTab .ct-status{margin-top:8px;padding:6px 10px;font-size:.8rem}
 #contourTab #ct_summary{margin-top:8px;padding:8px 10px;font-size:12px;max-height:150px}
 </style>
+<style>
+html.hc-locked body>*:not(#hcPinGate){display:none!important}
+#hcPinGate{position:fixed;inset:0;z-index:2147483647;display:flex;align-items:center;justify-content:center;background:linear-gradient(#5aa9e6,#0b5f96);font:16px/1.45 Inter,system-ui,"Segoe UI",Arial,sans-serif;padding:16px}
+html:not(.hc-locked) #hcPinGate{display:none}
+#hcPinGate .box{background:#fff;color:#14324a;border-radius:12px;box-shadow:0 10px 40px #0005;padding:26px 28px;width:min(360px,100%);text-align:center}
+#hcPinGate h2{margin:0 0 4px;font-size:22px;color:#0b5f96}
+#hcPinGate p{margin:0 0 16px;color:#4a6378;font-size:14px}
+#hcPinGate input{font:600 28px/1 Consolas,monospace;letter-spacing:12px;text-align:center;width:180px;padding:10px 0 10px 12px;border:2px solid #9cc3e0;border-radius:8px;color:#14324a;background:#fff}
+#hcPinGate input:focus{outline:none;border-color:#0b5f96}
+#hcPinGate button{font:600 15px Inter,system-ui,sans-serif;min-height:44px;padding:8px 18px;border-radius:8px;border:1px solid #0b5f96;background:#0b5f96;color:#fff;cursor:pointer;margin-top:14px}
+#hcPinGate button.link{background:none;color:#0b5f96;border:none;min-height:36px;font-weight:600;text-decoration:underline;margin-top:6px}
+#hcPinGate .msg{min-height:22px;margin-top:10px;font-size:14px;color:#c0392b}
+#hcPinGate .msg.ok{color:#1a7f4b}
+#hcPinGate .chg{display:none;margin-top:10px}
+#hcPinGate .chg input{font-size:22px;width:150px;letter-spacing:8px;margin:4px 0}
+#hcPinGate .chg label{display:block;font-size:13px;color:#4a6378;margin-top:6px}
+</style>
+<script>document.documentElement.classList.add('hc-locked')</script>
 </head>
 <body>
+<div id="hcPinGate" role="dialog" aria-modal="true" aria-labelledby="hcPinT">
+ <form class="box" id="hcPinForm" autocomplete="off" action="javascript:void(0)">
+  <h2 id="hcPinT">FREE HYDRO-CAD Tools</h2>
+  <p>Enter the 4-digit PIN to open.</p>
+  <input id="hcPin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" aria-label="4-digit PIN" autofocus>
+  <div><button type="submit">Open</button></div>
+  <div class="msg" id="hcPinMsg" role="status"></div>
+ </form>
+</div>
+<script>
+(function(){
+// SHA-256 (small, works on pages opened from disk too)
+function sha256(str){const K=[1116352408,1899447441,3049323471,3921009573,961987163,1508970993,2453635748,2870763221,3624381080,310598401,607225278,1426881987,1925078388,2162078206,2614888103,3248222580,3835390401,4022224774,264347078,604807628,770255983,1249150122,1555081692,1996064986,2554220882,2821834349,2952996808,3210313671,3336571891,3584528711,113926993,338241895,666307205,773529912,1294757372,1396182291,1695183700,1986661051,2177026350,2456956037,2730485921,2820302411,3259730800,3345764771,3516065817,3600352804,4094571909,275423344,430227734,506948616,659060556,883997877,958139571,1322822218,1537002063,1747873779,1955562222,2024104815,2227730452,2361852424,2428436474,2756734187,3204031479,3329325298];
+ const b=new TextEncoder().encode(str),l=b.length,n=((l+9+63)>>6)<<6,m=new Uint8Array(n);m.set(b);m[l]=0x80;const dv=new DataView(m.buffer);dv.setUint32(n-4,l*8);
+ let h=[1779033703,3144134277,1013904242,2773480762,1359893119,2600822924,528734635,1541459225];const w=new Uint32Array(64),r=(x,k)=>(x>>>k)|(x<<(32-k));
+ for(let o=0;o<n;o+=64){for(let i=0;i<16;i++)w[i]=dv.getUint32(o+i*4);for(let i=16;i<64;i++){const s0=r(w[i-15],7)^r(w[i-15],18)^(w[i-15]>>>3),s1=r(w[i-2],17)^r(w[i-2],19)^(w[i-2]>>>10);w[i]=(w[i-16]+s0+w[i-7]+s1)|0}
+  let[a,bb,c,d,e,f,g,hh]=h;for(let i=0;i<64;i++){const S1=r(e,6)^r(e,11)^r(e,25),ch=(e&f)^(~e&g),t1=(hh+S1+ch+K[i]+w[i])|0,S0=r(a,2)^r(a,13)^r(a,22),mj=(a&bb)^(a&c)^(bb&c),t2=(S0+mj)|0;hh=g;g=f;f=e;e=(d+t1)|0;d=c;c=bb;bb=a;a=(t1+t2)|0}
+  h=[h[0]+a|0,h[1]+bb|0,h[2]+c|0,h[3]+d|0,h[4]+e|0,h[5]+f|0,h[6]+g|0,h[7]+hh|0]}
+ return h.map(x=>(x>>>0).toString(16).padStart(8,'0')).join('')}
+const SES='hcPinOpen',hash=p=>sha256('hydrocad-pin:'+p);
+window.hcPinHash=p=>{p=String(p);return /^[0-9]{4}$/.test(p)?hash(p):'Type 4 digits, e.g. hcPinHash("2468")'};   // for changing the PIN (see the top of this file)
+// browser storage can be blocked (privacy settings, previews): every use is guarded, and the PIN still works without it
+const get=(st,k)=>{try{return window[st].getItem(k)}catch(e){return null}},set=(st,k,v)=>{try{window[st].setItem(k,v);return true}catch(e){return false}};
+const want=()=>String(window.HC_PIN_HASH||'').trim().toLowerCase(),$=id=>document.getElementById(id),msg=(t,ok)=>{const m=$('hcPinMsg');m.textContent=t;m.className='msg'+(ok?' ok':'')};
+const open=()=>{document.documentElement.classList.remove('hc-locked');set('sessionStorage',SES,'1');window.dispatchEvent(new Event('resize'))};
+if(get('sessionStorage',SES)==='1'){open();return}
+let tries=0,wait=0;
+$('hcPinForm').addEventListener('submit',e=>{e.preventDefault();const p=$('hcPin').value.trim();
+ if(Date.now()<wait){msg('Please wait a few seconds and try again.');return}
+ if(!/^\d{4}$/.test(p)){msg('Enter 4 digits.');return}
+ if(hash(p)===want()){msg('');open()}else{tries++;$('hcPin').value='';$('hcPin').focus();if(tries%3===0){wait=Date.now()+5000;msg('Wrong PIN. Please wait 5 seconds.')}else msg('Wrong PIN.')}});
+$('hcPin').addEventListener('input',()=>{$('hcPin').value=$('hcPin').value.replace(/\D/g,'').slice(0,4)});
+})();
+</script>
 <header class="top">
   <svg class="sky" viewBox="0 0 800 160" preserveAspectRatio="xMaxYMin slice" aria-hidden="true">
     <g fill="#fff" opacity=".85">
